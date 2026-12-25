@@ -1,0 +1,26 @@
+
+// ---------- el gesto rojo: 48 trazos a medio camino entre dos geometrías. Un número -> siempre el mismo ----------
+const HG=48,PG=48;
+function hilosG(c){const cand=c.L.filter(l=>l.e<=2&&l.p.length>3),T=[];
+  for(let i=0;i<HG;i++){let l=cand[Math.floor(i*cand.length/HG)].p,g=0,fin=l.length;for(let k=2;k<l.length;k++){let ab=0,aa=0,bb=0;for(let c=0;c<6;c++){const x=l[k-1][c]-l[k-2][c],y=l[k][c]-l[k-1][c];ab+=x*y;aa+=x*x;bb+=y*y}g+=Math.acos(Math.max(-1,Math.min(1,ab/(Math.sqrt(aa*bb)||1))));if(g>4.4&&k>3){fin=k;break}}l=l.slice(0,fin);const m=l.length-1,t=[];for(let k=0;k<=PG;k++){const x=m*k/PG,q=Math.min(m-1,Math.floor(x));t.push(mezcla(l[q],l[q+1],x-q))}T.push(t)}
+  const G=[0,.25,.5,.75,1].map(x=>Math.round(x*PG)),cuesta=(a,b,v)=>{let s=0;for(let g=0;g<5;g++){const p=a[G[g]],q=b[G[v?4-g:g]];for(let c=0;c<4;c++)s+=(p[c]-q[c])**2}return s};
+  for(let i=1;i<HG;i++){let m=1e9,k=i,v=false;for(let j=i;j<HG;j++)for(const w of[false,true]){const d=cuesta(T[i-1],T[j],w);if(d<m-1e-9){m=d;k=j;v=w}}const t=T[k];T.splice(k,1);T.splice(i,0,v?t.slice().reverse():t)}return T}
+function casa(A,B){let des=0,rev=false,mejor=1e9;for(const w of[false,true])for(let q=0;q<HG;q+=4){let s=0;for(let i=0;i<HG;i+=4){const a=A[i],b=B[(w?HG*2-1-i+q:i+q)%HG];for(const k of[0,PG/2,PG])for(let c=0;c<3;c++)s+=(a[k][c]-b[k][c])**2}if(s<mejor){mejor=s;des=q;rev=w}}return A.map((_,i)=>B[(rev?HG*2-1-i+des:i+des)%HG])}
+function proyecta(f,T,t=0){const[a,b,c,d]=giro(f,t),M=(m,v)=>[0,1,2].map(i=>m[i]*v[0]+m[3+i]*v[1]+m[6+i]*v[2]);return T.map(l=>l.map(p=>{const u=p.slice(0,3),v=p.slice(3),x=M(a,u).map((q,i)=>q+M(b,v)[i]),h=M(c,u).map((q,i)=>q+M(d,v)[i]);const w=(1-f.K[0]*h[0])*(1-f.K[1]*h[1])*(1-f.K[2]*h[2]);return x.map(q=>1.12*q/w)}))}
+const sv_=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(x*(6*x-15)+10)},dem=x=>{x=Math.max(0,Math.min(1,x));return .45*sv_(x)+.55*(.5+4*(x-.5)**3)};
+function par(s,s2=s+1){const h=n=>{const c=inventa(n),f={d:c.d,s:n};prepara(f,n);f.T=hilosG(c);return f};const A=h(s),B=h(s2);B.T=casa(A.T,B.T);return[A,B]}
+// medio: 0 = casi el primero, 1 = casi el segundo
+function gesto(s,medio=.5,P=par(s),t=0){const a=proyecta(P[0],P[0].T,t),b=proyecta(P[1],P[1].T,t),vida=.505*1.75-.2+(medio-.5)*.7;return a.map((l,i)=>l.map((p,k)=>{const y=i/HG*.65+.35*k/PG,q=dem((vida-y*.42)/.95),o=Math.sin(Math.PI*q),e=1+.75*o,v=p.map((x,c)=>(x+(b[i][k][c]-x)*q)*e),w=2.4*(q-.5)*o,c=Math.cos(w),z=Math.sin(w);return[v[0],c*v[1]-z*v[2],z*v[1]+c*v[2]]}))}
+function encaja(G,R=1){const lo=[9,9,9],hi=[-9,-9,-9];for(const l of G)for(const p of l)for(let c=0;c<3;c++){lo[c]=Math.min(lo[c],p[c]);hi[c]=Math.max(hi[c],p[c])}const o=lo.map((x,c)=>(x+hi[c])/2);let m=0;for(const l of G)for(const p of l)m=Math.max(m,largo(resta(p,o)));return G.map(l=>l.map(p=>p.map((x,c)=>(x-o[c])*R/m)))}
+const cuerpoG=(G,e,o={})=>{const L=G.map((p,i)=>({p:p.map(a6),e:typeof e==='function'?e(i):e})),k=empaqueta({L,semilla:3,ley:'g',pasos:[],d:3});return{C:o.C||[0,0,0],S:(o.S||1)/1.12,s:3,d:3,K:[0,0,0],giros:o.giros||[],t0:-99,forma:o.forma===undefined?1:o.forma,color:o.color||ROJO,m:malla(k.D,AC,16)}};
+function mezclaG(A,B,q){const C=casa(A,B);return A.map((l,i)=>l.map((p,k)=>{const y=Math.max(0,Math.min(1,(q-.5)*1+.5+.5*(i/HG-.5)));return mezcla(p,C[i][k],y).map(x=>x*1.35)}))}
+const CAM={p:[0,0,4.4],g:0,c:0,a:0,f:1.9};
+function tablero(w,h,col,fil){lienzo.width=w*col*DPR;lienzo.height=h*fil*DPR;lienzo.style.width=w*col+'px';lienzo.style.height=h*fil+'px';document.body.className='hoja';limpia();return(i,txt)=>{if(txt){const d=document.createElement('span');d.textContent=txt;d.style.cssText=`left:${i%col*w+26}px;top:${Math.floor(i/col)*h+20}px;font-size:22px;background:#fff;padding:2px 8px 2px 0`;document.body.append(d)}return[i%col*w*DPR,(fil-1-Math.floor(i/col))*h*DPR,w*DPR,h*DPR]}}
+// lectura geométrica de un gesto
+const vec=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function osculador(l,k,h=5){const A=l[k-h],B=l[k],C=l[k+h],u=resta(B,A),v=resta(C,A),n=vec(u,v),n2=punto(n,n);if(n2<1e-9)return null;const a=vec(n,u).map(x=>x*punto(v,v)),b=vec(v,n).map(x=>x*punto(u,u)),r=a.map((x,i)=>(x+b[i])/(2*n2)),R=largo(r),o=A.map((x,i)=>x+r[i]),e=resta(B,o).map(x=>x/R),z=n.map(x=>x/Math.sqrt(n2)),y=vec(z,e);return{o,R,p:Array.from({length:97},(_,i)=>{const t=TAU*i/96;return o.map((x,c)=>x+R*(e[c]*Math.cos(t)+y[c]*Math.sin(t)))}),B}}
+function lee(G){const O=[],N=[],C=[];G.forEach((l,i)=>{let m=null;for(let k=8;k<l.length-8;k+=4){const o=osculador(l,k);if(o&&o.R>.13&&o.R<.62&&(!m||o.R*0+Math.abs(o.R-.36)<Math.abs(m.R-.36)))m=o}if(m)C.push({...m,i})});
+  C.sort((a,b)=>b.R-a.R);const S=[];for(const c of C)if(S.length<7&&S.every(s=>largo(resta(s.o,c.o))>.33))S.push(c);
+  S.forEach((c,j)=>{O.push({p:c.p,e:3});O.push({p:tramo(c.o,c.B,6),e:0});O.push({p:[c.o,c.o],e:5});const l=G[c.i];if(j<3)O.push({p:l.slice(4,-6),e:2})});
+  for(let a=0;a<G.length;a++)for(let b=0;b<a;b++){let m=9,q=null;for(let i=2;i<49;i+=3)for(let j=2;j<49;j+=3){const d=largo(resta(G[a][i],G[b][j]));if(d<m){m=d;q=G[a][i]}}if(m<.025&&N.every(x=>largo(resta(x,q))>.3)&&N.length<6)N.push(q)}
+  N.forEach((q,i)=>{O.push({p:[q,q],e:5})});for(let i=1;i<S.length;i++)if(i<5)O.push({p:tramo(mezcla(S[i-1].o,S[i].o,-.25),mezcla(S[i-1].o,S[i].o,1.25),12),e:4});return O}
