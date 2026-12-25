@@ -54,7 +54,7 @@ El código está en `src/`, sin librerías. `python3 junta.py` lo junta en `inde
 
 ## Licencia
 
-Código MIT. Imágenes CC BY-NC 4.0. Lo que dibujes es tuyo.
+Código [MIT](LICENSE). Imágenes de `img/`, [CC BY-NC 4.0](LICENSE-IMAGENES.md). Lo que dibujes es tuyo.
 
 ---
 
