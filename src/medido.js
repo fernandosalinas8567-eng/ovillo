@@ -1,6 +1,6 @@
 
 // ---------- el gesto medido: trazos sueltos, y a trazos la figura que cada uno lleva dentro ----------
-const G_COR=hex('#ee5b48'),G_VER=hex('#5fae78'),G_NEG=TINTA,G_AZU=hex('#4a72e6'),G_T=[G_COR,G_VER,G_NEG,G_AZU];
+const G_COR=hex('#e2664f'),G_VER=hex('#8a5f8f'),G_NEG=hex('#4a465c'),G_AZU=hex('#d98a58'),G_T=[G_COR,G_VER,G_NEG,G_AZU];
 const vec3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],uni=v=>{const l=largo(v)||1;return v.map(x=>x/l)};
 // ejes propios de una nube de puntos (Jacobi)
 function ejes(P){const c=[0,1,2].map(k=>P.reduce((s,p)=>s+p[k],0)/P.length),A=[[0,0,0],[0,0,0],[0,0,0]],V=[[1,0,0],[0,1,0],[0,0,1]];for(const p of P)for(let i=0;i<3;i++)for(let j=0;j<3;j++)A[i][j]+=(p[i]-c[i])*(p[j]-c[j])/P.length;

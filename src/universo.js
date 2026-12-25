@@ -15,17 +15,19 @@ bool pinta(vec3 a,vec3 b,float w,float sesgo,out vec4 pos,out vec3 loc,out float
 float ancho(float w,float d){return w*F*R.y*.5/d;}
 `;
 const VS=COMUN+`
-in vec2 q;in vec3 a0,a1,b0,b1;in vec4 m;uniform mat3 A,B,C_,D;uniform vec3 K,C;uniform float S,forma,fino;`+PROY+`
+in vec2 q;in vec3 a0,a1,b0,b1;in vec4 m;uniform mat3 A,B,C_,D;uniform vec3 K,C;uniform float encima;uniform float S,forma,fino;`+PROY+`
 out vec3 loc;out vec4 inf;out vec2 par;out float gros;
 vec3 cae(vec3 a,vec3 b){vec3 x=A*a+B*b,h=C_*a+D*b;return C+S*x/((1.-K.x*h.x)*(1.-K.y*h.y)*(1.-K.z*h.z));}
 void main(){gl_Position=vec4(2,2,2,1);loc=vec3(0);inf=vec4(0);par=m.xy;gros=1.;if(m.z>forma)return;
   float e=floor(m.w+.5),w=e==0.?.0062:e==1.?.012:e==2.?.034:e==5.?.075:.0095;w*=pow(S,.75)*(fino>0.?fino:1.);vec3 p0=vista(cae(a0,a1)),p1=vista(cae(b0,b1)),c=vista(C);
   float dm=max(.05,mix(p0.z,p1.z,q.x)),px=ancho(w,dm),mn=(e==5.?1.6:1.)*dp;if(halo>0.&&(e==3.||e==4.))return;gros=min(1.,px/mn);px=clamp(px,mn,(e==5.?40.:e==2.?26.:8.)*dp)*smoothstep(.12,.9,dm);if(px<.08*dp)return;float d,t;if(!pinta(p0,p1,px,(e==2.?.02:.05)*S,gl_Position,loc,d,t)){gl_Position=vec4(2,2,2,1);return;}
-  float fondo=clamp((d-c.z)/S*.5+.5,0.,1.);float punta=1.-smoothstep(0.,.07,forma-m.z);par=mix(m.xx,m.yy,t);inf=vec4(px,mix(1.,e==2.||e==5.?.7:.5,fondo)*exp(-pow(d/niebla,3.)),forma>=1.?0.:punta,e);}`;
+  if(encima>0.&&e>0.)gl_Position.z-=encima*e*gl_Position.w;float fondo=clamp((d-c.z)/S*.5+.5,0.,1.);float punta=1.-smoothstep(0.,.07,forma-m.z);par=mix(m.xx,m.yy,t);inf=vec4(px,mix(1.,e==2.||e==5.?.7:.5,fondo)*exp(-pow(d/niebla,3.)),forma>=1.?0.:punta,e);}`;
 const FS=COMUN+`
-in vec3 loc;in vec4 inf;in vec2 par;in float gros;uniform float halo,dp2;uniform vec3 tinta,rojo,papel;out vec4 o;
+in vec3 loc;in vec4 inf;in vec2 par;in float gros;uniform float halo,dp2,arco,fase;uniform vec3 tinta,rojo,papel,pal[5];out vec4 o;
+vec3 pastel(float x){vec3 P[7]=vec3[7](vec3(.957,.478,.443),vec3(.969,.655,.376),vec3(.902,.765,.290),vec3(.431,.780,.565),vec3(.353,.702,.902),vec3(.584,.533,.914),vec3(.929,.510,.745));x=fract(x)*7.;int i=int(x);return mix(P[i],P[(i+1)%7],smoothstep(.15,.85,fract(x)));}
 void main(){float e=floor(inf.w+.5);if(e==3.&&fract(par.x*14.)>.55)discard;if(e==4.){float f=fract(par.x*7.);if(f>.62&&!(f>.78&&f<.84))discard;}
   float r=length(vec2(loc.x-clamp(loc.x,0.,loc.z),loc.y)),R=inf.x*.5;if(halo>0.){float cu=clamp(R+halo*clamp(inf.x*.22/dp2,.16,1.)-r+.5,0.,1.);if(cu<=0.)discard;o=vec4(papel,cu);return;}float cu=clamp(R-r+.5,0.,1.);if(cu<=0.)discard;
+  if(arco>0.){vec3 k;if(pal[0].x<0.)k=pastel(par.x*arco+fase);else{float w=.5-.5*cos(6.2832*(par.x*arco+fase));w=smoothstep(.12,.88,w);k=e==2.?pal[4]:e==0.?mix(pal[2],pal[3],w):mix(pal[0],pal[1],w);}o=vec4(mix(papel,mix(k,k*mix(k,vec3(1),.35),inf.z*.75),clamp(mix(.34,1.08,inf.y)*mix(.45,1.,gros),0.,1.)),cu);return;}
   o=vec4(mix(papel,mix(tinta,rojo,inf.z),clamp(inf.y*mix(.25,1.,gros),0.,1.)),cu);}`;
 const VR=COMUN+`
 in vec2 q;in vec3 a0,a1,b0,b1,c0,c1,d0,d1;in vec4 m;uniform mat3 A,B,C_,D,A2,B2,C2_,D2;uniform vec3 K,C,K2,C2;uniform float S,S2,T;`+PROY+`
@@ -89,9 +91,10 @@ function comun(U,cam,W,H,niebla,papel,tinta){const b=base(cam);gl.uniformMatrix3
 const PAPEL=[1,1,1];
 function forma(f,t){if(f.forma!==undefined)return f.forma;const v=f.f0+.24*Math.sin(f.vel*t*TAU*.5+f.fase);return Math.min(v,Math.max(0,(t-f.t0)*.35))}
 let abre=1,foco=[0,0,0];
+const ENCIMA=+(Q.get('encima')||.0025),SINPAL=[-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
 function pinta(cam,t,lista,rs,vp,niebla=19,zoom=1){const[X,Y,W,H]=vp;gl.viewport(X,Y,W,H);gl.enable(gl.DEPTH_TEST);gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.depthFunc(gl.LEQUAL);const b=base(cam),vis=[];
   for(const f of lista){if(!f.m)continue;f._C=f.C.map((x,i)=>foco[i]+(x-foco[i])*abre);f._S=f.S*(.12+.88*abre);const nb=f.g?niebla*2.5:niebla,v=resta(f._C,cam.p),z=punto(v,b.d),R=f._S*(f.d>3?1.9:1);if(z<-R||z-R>nb*1.7)continue;const l=Math.sqrt(Math.max(0,punto(v,v)-z*z));if(l>R*1.4+Math.max(0,z)*1.6)continue;const D=Math.max(.3,largo(v)-f._S);f._g=giro(f,t);f._n=Math.max(60,Math.round(f.m.n*Math.min(1,Math.pow(7*f._S*zoom/D,1.25))));f._f=forma(f,t);vis.push(f)}
-  gl.useProgram(PC.p);comun(PC.U,cam,W,H,niebla,PAPEL,TINTA);for(const h of[1,0]){gl.uniform1f(PC.U.halo,h?2.2*DPR:0);for(const f of vis){if(h&&f.sinhalo)continue;pon(PC.U,'',f._g);gl.uniform3fv(PC.U.K,f.K);gl.uniform1f(PC.U.niebla,f.g?niebla*2.5:niebla);gl.uniform3fv(PC.U.C,f._C);gl.uniform1f(PC.U.S,f._S*1.12);gl.uniform3fv(PC.U.tinta,f.color||TINTA);gl.uniform1f(PC.U.forma,f._f);gl.uniform1f(PC.U.fino,f.fino||0);gl.bindVertexArray(f.m.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,Math.min(f.m.n,f._n))}}
+  gl.useProgram(PC.p);comun(PC.U,cam,W,H,niebla,PAPEL,TINTA);for(const h of[1,0]){gl.uniform1f(PC.U.halo,h?2.2*DPR:0);for(const f of vis){if(h&&f.sinhalo)continue;pon(PC.U,'',f._g);gl.uniform3fv(PC.U.K,f.K);gl.uniform1f(PC.U.niebla,f.g?niebla*2.5:niebla);gl.uniform3fv(PC.U.C,f._C);gl.uniform1f(PC.U.S,f._S*1.12);gl.uniform3fv(PC.U.tinta,f.color||TINTA);gl.uniform1f(PC.U.forma,f._f);gl.uniform1f(PC.U.fino,f.fino||0);gl.uniform1f(PC.U.arco,f.arco||0);gl.uniform1f(PC.U.fase,f.fase||0);gl.uniform3fv(PC.U['pal[0]'],f.pal||SINPAL);gl.uniform1f(PC.U.encima,f.pal?ENCIMA:0);gl.bindVertexArray(f.m.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,Math.min(f.m.n,f._n))}}
   if(rs){gl.useProgram(PR.p);comun(PR.U,cam,W,H,niebla,PAPEL,TINTA);gl.uniform1f(PR.U.T,t);for(const h of[1,0]){gl.uniform1f(PR.U.halo,h?1.8*DPR:0);for(const x of rs){if(!x.a._C||!x.b._C)continue;const c=x.a._C.map((v,i)=>(v+x.b._C[i])/2),D=largo(resta(c,cam.p));if(D>niebla*1.7)continue;if(!x.a._g||!x.b._g||h){x.a._g=giro(x.a,t);x.b._g=giro(x.b,t)}pon(PR.U,'',x.a._g);pon(PR.U,'2',x.b._g);gl.uniform3fv(PR.U.K,x.a.K);gl.uniform3fv(PR.U.K2,x.b.K);gl.uniform3fv(PR.U.C,x.a._C);gl.uniform3fv(PR.U.C2,x.b._C);gl.uniform1f(PR.U.S,x.a._S*1.12);gl.uniform1f(PR.U.S2,x.b._S*1.12);gl.bindVertexArray(x.m.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,Math.min(x.m.n,Math.round(x.m.n*Math.min(1,14/D)/NT)*NT))}}}
   if(rs){gl.useProgram(PC.p);gl.uniform1f(PC.U.halo,0);const I=[1,0,0,0,1,0,0,0,1],O=[0,0,0,0,0,0,0,0,0];pon(PC.U,'',[I,O,O,I]);gl.uniform3f(PC.U.K,0,0,0);gl.uniform1f(PC.U.niebla,niebla);gl.uniform3fv(PC.U.C,foco.map(x=>x*(1-abre)));gl.uniform1f(PC.U.S,abre);gl.uniform1f(PC.U.forma,2);gl.uniform1f(PC.U.fino,0);for(const x of rs){if(largo(resta(x.a.C,cam.p))>niebla*1.4)continue;gl.bindVertexArray(x.m.eje.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,x.m.eje.n)}}
   return vis.length}
