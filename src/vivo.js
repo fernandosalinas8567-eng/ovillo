@@ -42,7 +42,7 @@ function cuadro(dt){const W=lienzo.width,H=lienzo.height,s=q=>Math.min(1,dt*q),e
   const cam=camDe(Z.g,Z.c,Z.r,o),B=base(cam),pl=p=>[0,1,2].map(c=>Z.cen[c]+p[0]*B.x[c]+p[1]*B.y[c]),O=Math.pow(10,o);
   if(M)escenaMide(B,F);else for(const b of seres)escenaSer(b,Z.t,F);
   const u=Z.t-despierta;if(u>0&&quita<1)for(const f of fondos){const h=Math.max(0,Math.min(1,(u-f.w*.16)/2.8))*(1-quita);if(h>0){f.forma=h*(f.color?1:.86);F.push(f)}}
-  if(Z.cruda&&Z.cruda.length>1){F.push(ligero([Z.cruda.map(pl)],()=>2,{color:CONTRA(seres.length)}));const a=adivina(regular(Z.cruda),memoria);if(a)F.push(ligero([a.map(pl)],()=>3,{color:COL(seres.length)}))}
+  if(Z.cruda&&Z.cruda.length>1){F.push(ligero([Z.cruda.map(pl)],()=>2,{color:Z.eco?FUERTES[0]:CONTRA(seres.length)}));const a=!Z.eco&&adivina(regular(Z.cruda),memoria);if(a)F.push(ligero([a.map(pl)],()=>3,{color:COL(seres.length)}))}
   let R0=[0,0,W,H];if(Z.de){Z.de.q=Math.min(1,Z.de.q+dt/1.1);const q=liso(Z.de.q),i=Z.de.i;R0=[i%3*W/3*(1-q),Math.floor(i/3)*H/3*(1-q),giraA(W/3,W,q),giraA(H/3,H,q)];if(q>=1)Z.de=null}
   celda(cam,R0,H,F,26*Math.pow(O,1+quita),giraA(4,8,quita)*Math.pow(O,quita));tira(F);
   if(M&&!Z.mt&&Z.pm<=0){Z.med=null;Z.rt=M.r0;for(const b of seres)b.hist=[]}}
